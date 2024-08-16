@@ -133,11 +133,30 @@ ifdef RELEASE_SVN_BLUEJAY
 TARGET_SVN ?= $(RELEASE_SVN_BLUEJAY)
 else
 # Set this for older releases that don't use build flag
-TARGET_SVN ?= 63
+TARGET_SVN ?= 65
 endif
 
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.build.svn=$(TARGET_SVN)
+
+# Set device family property for SMR
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.build.device_family=O6R4B9
+
+# Set build properties for SMR builds
+ifeq ($(RELEASE_IS_SMR), true)
+    ifneq (,$(RELEASE_BASE_OS_BLUEJAY))
+        PRODUCT_BASE_OS := $(RELEASE_BASE_OS_BLUEJAY)
+    endif
+endif
+
+# Set build properties for EMR builds
+ifeq ($(RELEASE_IS_EMR), true)
+    ifneq (,$(RELEASE_BASE_OS_BLUEJAY))
+        PRODUCT_PROPERTY_OVERRIDES += \
+        ro.build.version.emergency_base_os=$(RELEASE_BASE_OS_BLUEJAY)
+    endif
+endif
 
 # DCK properties based on target
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -258,6 +277,10 @@ PRODUCT_VENDOR_PROPERTIES += \
 	persist.vendor.vibrator.hal.context.fade=true \
 	persist.vendor.vibrator.hal.context.cooldowntime=1600 \
 	persist.vendor.vibrator.hal.context.settlingtime=5000
+
+# Override Output Distortion Gain
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.audio.hapticgenerator.distortion.output.gain=0.29
 
 # Device features
 PRODUCT_COPY_FILES += \
